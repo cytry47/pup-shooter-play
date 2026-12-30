@@ -1,0 +1,17 @@
+{
+  "id": "pup-shooter",
+  "name": "Pup Shooter",
+  "version": "0.1.0",
+  "sdk": "0.1",
+  "entry": "client/index.html",
+  "logic": "logic/game.js",
+  "multiplayer": {
+    "mode": "rollback",
+    "delay": 2,
+    "minPlayers": 1,
+    "quickmatch": false
+  },
+  "content": {
+    "rating": "teen"
+  }
+}

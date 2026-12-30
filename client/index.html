@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="robots" content="noindex" />
+  <title>Pup Shooter</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    { "imports": {
+      "@pupkins/create/logic": "../kit/logic.js",
+      "@pupkins/create/client": "../kit/client.js",
+      "@pupkins/create/avatars": "../kit/avatars.js",
+      "@pupkins/create/fx": "../kit/fx.js",
+      "@pupkins/create/audio": "../kit/audio.js",
+      "three": "../kit/three/three.module.js",
+      "three/addons/": "../kit/three/addons/"
+    } }
+  </script>
+</head>
+<body>
+  <main>
+    <div id="view"></div>
+    <div id="tags"></div>
+
+    <div id="hud" hidden>
+      <div id="dim"></div>
+      <div id="hurt"></div>
+      <div id="scope"></div>
+      <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="hitmark"></div>
+      <div id="arrows"></div>
+      <button id="score" tabindex="-1" aria-label="Scores"></button>
+      <div id="feed"></div>
+      <div id="health"><div id="hp">100</div><div id="hpbar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div id="guns"></div>
+      <div id="banner"></div>
+      <div id="tips"><div id="tip" class="tip" hidden></div><div id="say" class="tip" hidden></div></div>
+      <div id="kit" class="kit" hidden></div>
+      <div id="board" hidden></div>
+    </div>
+
+    <div id="pad" hidden>
+      <div id="stick"><div id="knob"></div></div>
+      <button id="b-fire"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10l2-4 2 4v10zM10 20V8l2-4 2 4v12zM16 20V10l2-4 2 4v10z"/></svg><small>Fire</small></button>
+      <button id="b-aim"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle class="l" cx="12" cy="12" r="6.5"/></svg><small>Aim</small></button>
+      <button id="b-jump"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M6 11l6-6 6 6M12 5v11M5 20h14"/></svg><small>Jump</small></button>
+      <button id="b-dodge"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg><small>Dodge</small></button>
+      <button id="b-melee"><img alt="" /><small>Shovel</small></button>
+      <button id="b-throw"><img alt="" /><small>Throw</small><em></em></button>
+      <button id="b-back" aria-label="Put the grenade back" hidden><svg class="i" viewBox="0 0 24 24"><path class="l" d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <button id="b-use" hidden><svg class="i" viewBox="0 0 24 24"><path class="l" d="M6 21V3h12v18M3 21h18"/><circle cx="15" cy="12.5" r="1.3"/></svg><small>Open</small></button>
+      <button id="b-menu" data-act="pause" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div id="turn">Turn your phone sideways to play</div>
+
+    <section id="menu" class="screen front">
+      <header>
+        <h1><span>Pup</span> Shooter</h1>
+        <button id="to-room" data-act="room">Back to the room</button>
+        <nav><button data-tab="play">Play</button><button data-tab="pup">Pup</button><button data-tab="gear">Gear</button><button data-tab="settings">Settings</button></nav>
+        <p id="player"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="10" r="2.4"/><circle cx="9.4" cy="5.4" r="2.6"/><circle cx="14.6" cy="5.4" r="2.6"/><circle cx="19" cy="10" r="2.4"/><path d="M12 10.5c3.4 0 6.4 3.6 6.4 6.6 0 2.2-1.7 3.2-3.4 3-1.2-.1-1.9-.5-3-.5s-1.8.4-3 .5c-1.7.2-3.4-.8-3.4-3 0-3 3-6.6 6.4-6.6z"/></svg><span></span></p>
+      </header>
+      <div class="sheet" data-page="play">
+        <div id="modes" class="modes"></div>
+        <div class="opts"><div class="f"><h2>Map</h2><div id="maps" class="seg"></div></div><div class="f"><h2>Computer pups</h2><div id="levels" class="seg"></div></div></div>
+        <button class="big" data-act="cpu" data-check="play">Play</button>
+        <div class="with"><button data-act="create"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M1.5 20c0-5 3-7 6.5-7s6.5 2 6.5 7zM16 20c0-3-.6-4.8-1.8-6.4 3.8-1.6 8.3.4 8.3 6.4z"/></svg>Play with friends</button><span class="join"><input id="code" maxlength="8" placeholder="Room code" aria-label="Room code" autocomplete="off" /><button data-act="join">Join</button></span></div>
+        <p id="note"></p>
+      </div>
+      <div class="who" data-page="play"><span class="what"></span><button data-act="change">Change</button></div>
+      <div class="sheet" data-page="pup">
+        <div class="f"><h2>Your pup</h2><div id="riders"></div><p id="same-pup">In a room you stay the pup you came as. Choose another one in the menu.</p></div>
+        <div class="wear opts"></div>
+        <div class="f" id="name-field"><h2>Name</h2><input id="name" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off" /></div>
+      </div>
+      <div class="sheet" data-page="gear"><div class="kit cards"></div></div>
+      <div class="sheet settings-here" data-page="settings"></div>
+    </section>
+
+    <section id="lobby" class="screen front" hidden>
+      <header><h1><span>Pup</span> Shooter</h1><p id="lobby-title"></p><button data-act="copy">Copy invite link</button><button class="back" data-act="menu">Back</button></header>
+      <div class="sheet">
+        <div><h2 id="lobby-here"></h2><div id="lobby-seats"></div><p id="lobby-note"></p></div>
+        <div id="lobby-options"><h2>Match</h2><div id="room-modes" class="modes"></div><div class="opts"><div class="f"><h2>Map</h2><div id="room-maps" class="seg"></div></div><div class="f"><h2>Computer pups</h2><div id="room-levels" class="seg"></div></div></div></div>
+      </div>
+      <button class="big" id="ready" data-act="ready">Ready</button>
+      <div class="who"><span class="what"></span><button data-act="change">Change</button></div>
+    </section>
+
+    <section id="paused" class="screen" hidden>
+      <aside>
+        <h1 id="paused-title">Paused</h1><p id="paused-line"></p>
+        <button class="big" data-act="go"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span id="go-word">Back to match</span></button>
+        <button data-tab="gear"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M5 9h14v11H5zM9 9V5h6v4M5 14h14"/></svg>Gear</button>
+        <button data-tab="settings"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle class="l" cx="15" cy="7" r="2"/><circle class="l" cx="9" cy="17" r="2"/></svg>Settings</button>
+        <button data-tab="keys"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M9 4h6v6H9zM2 13h6v6H2zM9 13h6v6H9zM16 13h6v6h-6z"/></svg><span id="keys-word">Keys</span></button>
+        <button class="leave" data-act="menu"><svg class="i" viewBox="0 0 24 24"><path class="l" d="M14 4h6v16h-6M4 12h11M10 7l-5 5 5 5"/></svg>Leave</button>
+      </aside>
+      <div class="page" data-page="gear"><div class="kit cards"></div><p class="next">A new gun or grenade counts from your next life.</p></div>
+      <div class="page settings-here" data-page="settings"></div>
+      <div class="page" data-page="keys" id="keys"></div>
+    </section>
+
+    <section id="over" class="screen" hidden>
+      <div>
+        <h1 id="over-title"></h1><p id="over-line"></p>
+        <div id="over-score"></div>
+        <div class="end"><button class="big" data-act="again" id="again">Again</button><button data-act="menu">Menu</button></div>
+      </div>
+    </section>
+    <div id="status"></div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
